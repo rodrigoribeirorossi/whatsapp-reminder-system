@@ -1,0 +1,216 @@
+<! DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📱 Sistema de Lembretes WhatsApp</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <h1>📱 Sistema de Lembretes WhatsApp</h1>
+      <p class="subtitle">Gerencie seus lembretes com envio automático</p>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="container">
+      <button class="nav-btn active" data-section="dashboard">📊 Dashboard</button>
+      <button class="nav-btn" data-section="reminders">🔔 Lembretes</button>
+      <button class="nav-btn" data-section="contacts">👥 Contatos</button>
+      <button class="nav-btn" data-section="history">📜 Histórico</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="section active">
+      <h2>📊 Dashboard</h2>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🔔</div>
+          <div class="stat-value" id="total-active">0</div>
+          <div class="stat-label">Lembretes Ativos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-value" id="upcoming-count">0</div>
+          <div class="stat-label">Próximos 7 Dias</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="sent-today">0</div>
+          <div class="stat-label">Enviados Hoje</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="total-contacts">0</div>
+          <div class="stat-label">Contatos</div>
+        </div>
+      </div>
+
+      <h3>🔜 Próximos Lembretes</h3>
+      <div id="upcoming-reminders" class="reminders-list">
+        <p class="loading">Carregando... </p>
+      </div>
+    </section>
+
+    <!-- Reminders Section -->
+    <section id="reminders" class="section">
+      <div class="section-header">
+        <h2>🔔 Lembretes</h2>
+        <button class="btn btn-primary" id="btn-new-reminder">+ Novo Lembrete</button>
+      </div>
+
+      <!-- Filtros -->
+      <div class="filters">
+        <select id="filter-category" class="form-select">
+          <option value="">Todas as Categorias</option>
+          <option value="contas">💰 Contas</option>
+          <option value="pagamentos">💳 Pagamentos</option>
+          <option value="eventos">🎉 Eventos</option>
+          <option value="aniversarios">🎂 Aniversários</option>
+          <option value="outros">📌 Outros</option>
+        </select>
+        <select id="filter-status" class="form-select">
+          <option value="">Todos</option>
+          <option value="true">Ativos</option>
+          <option value="false">Inativos</option>
+        </select>
+      </div>
+
+      <!-- Formulário (escondido por padrão) -->
+      <div id="reminder-form-container" class="form-container" style="display: none;">
+        <h3 id="form-title">Novo Lembrete</h3>
+        <form id="reminder-form">
+          <input type="hidden" id="reminder-id">
+          
+          <div class="form-group">
+            <label for="reminder-title">Título *</label>
+            <input type="text" id="reminder-title" class="form-input" required placeholder="Ex: Conta de Luz">
+          </div>
+
+          <div class="form-group">
+            <label for="reminder-description">Descrição</label>
+            <textarea id="reminder-description" class="form-input" rows="3" placeholder="Detalhes do lembrete..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reminder-datetime">Data e Hora *</label>
+              <input type="datetime-local" id="reminder-datetime" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+              <label for="reminder-recurrence">Recorrência</label>
+              <select id="reminder-recurrence" class="form-select">
+                <option value="once">Uma vez</option>
+                <option value="daily">Diário</option>
+                <option value="weekly">Semanal</option>
+                <option value="monthly">Mensal</option>
+                <option value="yearly">Anual</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reminder-category">Categoria</label>
+            <select id="reminder-category" class="form-select">
+              <option value="contas">💰 Contas</option>
+              <option value="pagamentos">💳 Pagamentos</option>
+              <option value="eventos">🎉 Eventos</option>
+              <option value="aniversarios">🎂 Aniversários</option>
+              <option value="outros">📌 Outros</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="reminder-recipients">Destinatários *</label>
+            <div id="recipients-container"></div>
+            <p class="help-text">Selecione um ou mais contatos para receber este lembrete</p>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Salvar</button>
+            <button type="button" class="btn btn-secondary" id="btn-cancel-reminder">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de lembretes -->
+      <div id="reminders-list" class="table-container">
+        <p class="loading">Carregando... </p>
+      </div>
+    </section>
+
+    <!-- Contacts Section -->
+    <section id="contacts" class="section">
+      <div class="section-header">
+        <h2>👥 Contatos</h2>
+        <button class="btn btn-primary" id="btn-new-contact">+ Novo Contato</button>
+      </div>
+
+      <!-- Formulário (escondido por padrão) -->
+      <div id="contact-form-container" class="form-container" style="display: none;">
+        <h3 id="contact-form-title">Novo Contato</h3>
+        <form id="contact-form">
+          <input type="hidden" id="contact-id">
+          
+          <div class="form-group">
+            <label for="contact-name">Nome *</label>
+            <input type="text" id="contact-name" class="form-input" required placeholder="Ex: João Silva">
+          </div>
+
+          <div class="form-group">
+            <label for="contact-phone">Telefone *</label>
+            <input type="tel" id="contact-phone" class="form-input" required placeholder="+5511999998888">
+            <p class="help-text">Formato: +55 (código do país) + DDD + número</p>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="contact-favorite">
+              <span>⭐ Marcar como favorito</span>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Salvar</button>
+            <button type="button" class="btn btn-secondary" id="btn-cancel-contact">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de contatos -->
+      <div id="contacts-list" class="table-container">
+        <p class="loading">Carregando...</p>
+      </div>
+    </section>
+
+    <!-- History Section -->
+    <section id="history" class="section">
+      <h2>📜 Histórico de Envios</h2>
+      <div id="history-list" class="table-container">
+        <p class="loading">Carregando...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>Desenvolvido com ❤️ para uso pessoal | <a href="https://github.com/rodrigoribeirorossi/whatsapp-reminder-system" target="_blank">GitHub</a></p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/app.js"></script>
+</body>
+</html>
